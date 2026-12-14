@@ -362,6 +362,15 @@ void CameraInit (void)
   angle = IniVector ("CameraAngle");
   position = IniVector ("CameraPosition");
 
+#if !SCREENSAVER
+  // Port decision, 2026-12-14: the shipping screensaver forces the
+  // auto camera every frame (see CameraUpdate), so the dev harness
+  // opens with it too. On Windows the exe opened locked at the world
+  // corner because the INI was empty; C toggles the flight off to
+  // preview with the mouse.
+  cam_auto = true;
+#endif
+
 }
 
 /*-----------------------------------------------------------------------------
