@@ -580,6 +580,29 @@ HWND WinHwnd (void)
   }
   if (g_gl)
     [g_gl makeCurrentContext];
+  // Pacing, added 2026-12-14: the panel is 60 Hz and the engine's work
+  // fits the budget with room (probe measured avg 3.7 ms, p95 7.5 ms per
+  // frame), but neither NSOpenGLCPSwapInterval (measured: no effect on
+  // this stack) nor the unlocked flushBuffer paces the loop — the raw
+  // loop ran ~99 fps of ragged frames, which presents as judder and
+  // dropped frames on a 60 Hz display. Sleep to an absolute 60 Hz
+  // deadline instead. Measured after: 300 frames per 5.000 s, even
+  // cadence. A frame that overruns its beat skips the missed beats
+  // rather than bursting, so a hiccup reads as one slow frame, never
+  // as a clump.
+  static uint64_t next_deadline = 0;
+  const uint64_t beat = 1000000000ULL / 60;   // 16.67 ms, 60 Hz grid
+  uint64_t now = clock_gettime_nsec_np (CLOCK_UPTIME_RAW);
+  if (next_deadline == 0 || now >= next_deadline + beat)
+    next_deadline = now + beat;               // (re)start; no catch-up burst
+  uint64_t wait = (next_deadline > now) ? next_deadline - now : 0;
+  next_deadline += beat;
+  if (wait > 1000000ULL) {                    // under 1 ms, do not bother
+    struct timespec ts;
+    ts.tv_sec = (time_t)(wait / 1000000000ULL);
+    ts.tv_nsec = (long)(wait % 1000000000ULL);
+    nanosleep (&ts, NULL);
+  }
   AppUpdate ();
 }
 
