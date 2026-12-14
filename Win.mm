@@ -249,21 +249,38 @@ BOOL wglUseFontBitmaps (HDC hDC, DWORD first, DWORD count, DWORD listBase)
     int cellW = (int)ceil (advance) + 2;
     if (cellW < 4)
       cellW = 4;
-    std::vector<unsigned char> bits (cellW * cellH, 0);
+    // glBitmap wants 1 bit per pixel: rows packed MSB-first, each row
+    // padded up to a byte boundary, FIRST ROW IS THE TOP. Feeding it
+    // 8-bit pixels instead makes GL read eight bitmap rows' worth of
+    // bits per byte and the glyphs come out squashed to eighth-height
+    // streaks — that was the missing building names, found 2026-12-14.
+    size_t rowBytes = (size_t)(cellW + 7) / 8;
+    std::vector<unsigned char> bits (rowBytes * cellH, 0);
     if (g) {
+      std::vector<unsigned char> gray (cellW * cellH, 0);
       CGColorSpaceRef cs = CGColorSpaceCreateDeviceGray ();
-      CGContextRef ctx = CGBitmapContextCreate (bits.data (), cellW, cellH, 8,
+      CGContextRef ctx = CGBitmapContextCreate (gray.data (), cellW, cellH, 8,
                                                 cellW, cs, kCGImageAlphaOnly);
-      // CG rows run bottom-up, which matches glBitmap's expectation;
-      // baseline sits one pixel below the cell top.
+      // CG rows run bottom-up, so the packing loop below reverses them:
+      // glBitmap reads its first stored row as the TOP of the glyph.
+      // Baseline sits one pixel below the cell top.
       CGPoint origin = { 1, (CGFloat)(cellH - (int)ascent - 1) };
       CGContextSetGrayFillColor (ctx, 1.0, 1.0);
       CTFontDrawGlyphs (font, &g, &origin, 1, ctx);
       CGContextRelease (ctx);
       CGColorSpaceRelease (cs);
+      for (int row = 0; row < cellH; row++)
+        for (int col = 0; col < cellW; col++)
+          if (gray[(cellH - 1 - row) * cellW + col] > 96)
+            bits[row * rowBytes + (col >> 3)] |= (unsigned char)(0x80 >> (col & 7));
     }
     GLuint list = (GLuint)(listBase + (c - first));
     glNewList (list, GL_COMPILE);
+    // Bitmap rows are packed contiguously (ceil(width/8) bytes each);
+    // without this the default GL_UNPACK_ALIGNMENT of 4 makes GL read
+    // every row at the wrong stride and the glyph smears into comb
+    // artifacts. Display lists capture pixel-store state at compile time.
+    glPixelStorei (GL_UNPACK_ALIGNMENT, 1);
     if (g)
       glBitmap (cellW, cellH, 0, (GLfloat)(cellH - 1), (GLfloat)advance, 0, bits.data ());
     else {
