@@ -211,7 +211,7 @@ BOOL DeleteObject (HFONT font)
   return TRUE;
 }
 
-static CTFontRef FontForName (const char* name, CGFloat size)
+static CTFontRef FontForName (const char* name, CGFloat cellHeight)
 {
   NSString* face = [NSString stringWithUTF8String:name];
   // Two of Shamus's font picks are Windows-only; map to close macOS cousins.
@@ -220,10 +220,27 @@ static CTFontRef FontForName (const char* name, CGFloat size)
     map = @{ @"Agency FB" : @"Futura", @"Book Antiqua" : @"Palatino" };
   if (map[face])
     face = map[face];
-  CTFontRef font = CTFontCreateWithName ((__bridge CFStringRef)face, size, NULL);
-  if (!font)
-    font = CTFontCreateWithName (CFSTR("Helvetica"), size, NULL);
-  return font;
+  // CreateFont's height is the whole cell; a Core Text point size is the
+  // em, so at the same number the glyphs run 13-41% tall (measured
+  // 2026-12-14: Courier 31.7, Arial Black 39.5 against a 28 cell).
+  // Scale the point size until asc+desc+lead matches the cell.
+  CGFloat size = cellHeight;
+  for (int attempt = 0; attempt < 2; attempt++) {
+    CTFontRef font = CTFontCreateWithName ((__bridge CFStringRef)face, size, NULL);
+    if (!font) {
+      font = CTFontCreateWithName (CFSTR("Helvetica"), size, NULL);
+      if (!font)
+        return NULL;
+    }
+    CGFloat total = CTFontGetAscent (font) + CTFontGetDescent (font) + CTFontGetLeading (font);
+    if (total > 0.0f && fabs (total - cellHeight) > 0.25f) {
+      CFRelease (font);
+      size *= cellHeight / total;
+      continue;
+    }
+    return font;
+  }
+  return CTFontCreateWithName ((__bridge CFStringRef)face, size, NULL);
 }
 
 BOOL wglUseFontBitmaps (HDC hDC, DWORD first, DWORD count, DWORD listBase)
