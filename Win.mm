@@ -252,7 +252,16 @@ BOOL wglUseFontBitmaps (HDC hDC, DWORD first, DWORD count, DWORD listBase)
   if (!font)
     return FALSE;
   CGFloat ascent = CTFontGetAscent (font);
-  int cellH = rec->size;
+  // Cell layout, measured 2026-12-14: the sign code places each name's
+  // raster point 24px above the bottom of a 32px texture band and the
+  // building UVs sample exactly that band, so ink anchored to the raster
+  // point's top edge spilled past the band and the signs cropped. The
+  // cell is ascent+descent plus 4px of margin, the baseline sits 2px
+  // above the cell bottom, and glBitmap's yskip (below) drops the
+  // baseline under the raster point so the ink lands inside the band.
+  int ascI = (int)floor (ascent);
+  int descI = (int)ceil (CTFontGetDescent (font));
+  int cellH = ascI + descI + 4;
   for (DWORD c = first; c < first + count; c++) {
     unichar ch = (unichar)c;
     CGGlyph g = 0;
@@ -280,8 +289,7 @@ BOOL wglUseFontBitmaps (HDC hDC, DWORD first, DWORD count, DWORD listBase)
                                                 cellW, cs, kCGImageAlphaOnly);
       // CG rows run bottom-up, so the packing loop below reverses them:
       // glBitmap reads its first stored row as the TOP of the glyph.
-      // Baseline sits one pixel below the cell top.
-      CGPoint origin = { 1, (CGFloat)(cellH - (int)ascent - 1) };
+      CGPoint origin = { 1, (CGFloat)(descI + 2) };
       CGContextSetGrayFillColor (ctx, 1.0, 1.0);
       CTFontDrawGlyphs (font, &g, &origin, 1, ctx);
       CGContextRelease (ctx);
@@ -299,7 +307,11 @@ BOOL wglUseFontBitmaps (HDC hDC, DWORD first, DWORD count, DWORD listBase)
     // artifacts. Display lists capture pixel-store state at compile time.
     glPixelStorei (GL_UNPACK_ALIGNMENT, 1);
     if (g)
-      glBitmap (cellW, cellH, 0, (GLfloat)(cellH - 1), (GLfloat)advance, 0, bits.data ());
+      // yskip descI+8: puts the baseline 8px below the raster point so
+      // the glyph ink lands inside the 32px texture band the building
+      // UVs sample (the sign code places names at band+24). Verified on
+      // screen by Jonathan 2026-12-14: signs no longer crop at the top.
+      glBitmap (cellW, cellH, 0, (GLfloat)(descI + 8), (GLfloat)advance, 0, bits.data ());
     else {
       unsigned char zero = 0;
       glBitmap (1, 1, 0, 0, (GLfloat)advance, 0, &zero);
