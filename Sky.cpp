@@ -14,7 +14,7 @@
 
 #define SKYPOINTS      24
 
-#include <windows.h>
+#include "platform.h"
 #include <math.h>
 #include <OpenGL/gl.h>
 

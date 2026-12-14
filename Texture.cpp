@@ -23,7 +23,7 @@
 #define SUFFIX_COUNT        (sizeof (suffix) / sizeof (char*))
 #define NAME_COUNT          (sizeof (name) / sizeof (char*))
 
-#include <windows.h>
+#include "platform.h"
 #include <stdio.h>
 #include <math.h>
 #include <OpenGL/gl.h>

@@ -10,7 +10,7 @@
 
 -----------------------------------------------------------------------------*/
 
-#include <windows.h>
+#include "platform.h"
 #include <float.h>
 #include <math.h>
 #include <OpenGL/gl.h>

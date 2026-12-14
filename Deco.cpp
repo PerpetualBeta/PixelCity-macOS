@@ -13,7 +13,7 @@
 
 #define LOGO_OFFSET           0.2f //How far a logo sticks out from the given surface
 
-#include <windows.h>
+#include "platform.h"
 #include <math.h>
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>

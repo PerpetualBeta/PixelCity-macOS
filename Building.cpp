@@ -12,7 +12,7 @@
 
 #define MAX_VBUFFER         256
 
-#include <windows.h>
+#include "platform.h"
 #include <math.h>
 #include <OpenGL/gl.h>
 #include "glTypes.h"

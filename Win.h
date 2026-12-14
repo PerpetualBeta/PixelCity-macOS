@@ -1,4 +1,4 @@
-#include <windows.h>
+#include "platform.h"
 
 //Versioning info
 #define APP_TITLE           "PixelCity"

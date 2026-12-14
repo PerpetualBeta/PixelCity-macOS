@@ -15,7 +15,7 @@
 #define HUE_COUNT         (sizeof(hue_list)/sizeof(float))
 #define LIGHT_COLOR_COUNT (sizeof(light_colors)/sizeof(HSL))
 
-#include <windows.h>
+#include "platform.h"
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>
 #include <math.h>

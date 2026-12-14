@@ -15,7 +15,7 @@
 -----------------------------------------------------------------------------*/
 
 
-#include <windows.h>
+#include "platform.h"
 #include <math.h>
 
 #include "glTypes.h"

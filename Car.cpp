@@ -16,7 +16,7 @@
 #define MOVEMENT_SPEED  0.61f
 #define CAR_SIZE        3.0f
 
-#include <windows.h>
+#include "platform.h"
 #include <math.h>
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>

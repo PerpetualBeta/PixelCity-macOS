@@ -17,7 +17,7 @@
 #define INI_FILE            ".\\" APP ".ini"
 #define SECTION             "Settings"
 
-#include <windows.h>
+#include "platform.h"
 #include <stdio.h>
 #include "glTypes.h"
 

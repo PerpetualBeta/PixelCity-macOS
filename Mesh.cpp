@@ -15,7 +15,7 @@
 
 -----------------------------------------------------------------------------*/
 
-#include <windows.h>
+#include "platform.h"
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>
 
