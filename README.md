@@ -15,4 +15,17 @@ GNU GPL v3. See [LICENSE.txt](LICENSE.txt). This work is a derivative of PixelCi
 
 ## Status
 
-Port in progress. The Windows platform layer (windowing, OpenGL context creation, GDI fonts, timers) is being replaced with macOS equivalents. The simulation and rendering core stays as close to the original as possible.
+The port is complete through the screensaver. The Windows platform layer (windowing, OpenGL context creation, GDI fonts, timers) has been replaced with a macOS shim, and the simulation and rendering core stays as close to the original as possible. On top of the faithful core the port adds two macOS-native pieces:
+
+- A `.saver` wrapper: `PixelCity.saver`, principal class `PixelCitySaverView`, signed with a Developer ID and the hardened runtime (ScreenSaverEngine kills ad-hoc signed modules).
+- An options sheet (effect picker, fog, frame-rate toggle) reached from the saver's Options button. The Windows original never had a settings UI, so this is an extension, not a port of one.
+
+## Building
+
+- `make` builds the app (`build/pixelcity`).
+- `make saver` builds the signed screensaver (`build/PixelCity.saver`); install it to `~/Library/Screen Savers`.
+- `make harness` builds a local test harness that hosts the saver view in a plain window, since ScreenSaverEngine refuses to run from a terminal.
+
+## Known gaps
+
+- Multi-display: the port inherits the original's single-renderer limitation. Deferred until Jonathan is back at a multi-display desk (January 2027).
