@@ -436,17 +436,43 @@ void WinPopup (const char* message, ...)
   NSLog (@"%s", buf);
 }
 
+// The backing scale at init time: the saver's view may not be in a
+// window yet when RenderInit asks for its size, so fall back to the
+// main screen before trusting the view's own window.
+static int WinScale (void)
+{
+  if (g_view) {
+    NSScreen *screen = g_view.window.screen ?: [NSScreen mainScreen];
+    if (screen)
+      return (int)screen.backingScaleFactor;
+  }
+  return 1;
+}
+
 int WinWidth (void)
 {
   // GL works in surface pixels; the window keeps point size.
-  int scale = g_window ? (int)[g_window.screen backingScaleFactor] : 1;
-  return width * scale;
+  return width * WinScale ();
 }
 
 int WinHeight (void)
 {
-  int scale = g_window ? (int)[g_window.screen backingScaleFactor] : 1;
-  return height * scale;
+  return height * WinScale ();
+}
+
+void WinAttachView (void* view)
+{
+  // Saver wrapper: hand the ScreenSaverView to the shim before AppInit,
+  // so RenderInit's GL context and font display lists bind to it.
+  g_view = (__bridge NSView*)view;
+}
+
+void WinSetSize (int w, int h)
+{
+  // Saver wrapper: the app build's WinInit sets the point size; the
+  // saver build has no WinInit, so the view's frame stands in.
+  width = w;
+  height = h;
 }
 
 void WinMousePosition (int* x, int* y)
@@ -468,9 +494,12 @@ HWND WinHwnd (void)
 /*-----------------------------------------------------------------------------
 
   The view: key and mouse input, mapped 1:1 from the original
-  ScreenSaverProc message handler.
+  ScreenSaverProc message handler. App build only; the .saver build
+  takes no input (ScreenSaverEngine ends the saver on user activity).
 
  -----------------------------------------------------------------------------*/
+
+#if !SCREENSAVER
 
 @interface PixelView : NSView
 @end
@@ -561,6 +590,46 @@ HWND WinHwnd (void)
 
 @end
 
+#endif  // !SCREENSAVER
+
+/*-----------------------------------------------------------------------------
+
+  Frame driver: one display-paced frame. The pacing keeps the frame
+  cadence even (see the note in WinFrame); both the app's 7 ms tick and
+  the saver's animateOneFrame run through here.
+
+ -----------------------------------------------------------------------------*/
+
+void WinFrame (void)
+{
+  if (g_gl)
+    [g_gl makeCurrentContext];
+  // Pacing, added 2026-12-14: sleep to an absolute grid deadline instead
+  // of trusting the driver (measured: the raw loop ran ~99 fps of ragged
+  // frames, and a driver interval equal to the grid beat-frequency-locked
+  // against it - see SaverView.mm). The grid rate is FRAME_HZ: 60 for the
+  // app window, 30 for the screensaver, where engine-side logs showed
+  // episodic one-beat slips at 60 and the doubled budget removes them.
+  // A frame that overruns its beat skips the missed beats rather than
+  // bursting, so a hiccup reads as one slow frame, never as a clump.
+  static uint64_t next_deadline = 0;
+  const uint64_t beat = 1000000000ULL / FRAME_HZ;
+  uint64_t now = clock_gettime_nsec_np (CLOCK_UPTIME_RAW);
+  if (next_deadline == 0 || now >= next_deadline + beat)
+    next_deadline = now + beat;               // (re)start; no catch-up burst
+  uint64_t wait = (next_deadline > now) ? next_deadline - now : 0;
+  next_deadline += beat;
+  if (wait > 1000000ULL) {                    // under 1 ms, do not bother
+    struct timespec ts;
+    ts.tv_sec = (time_t)(wait / 1000000000ULL);
+    ts.tv_nsec = (long)(wait % 1000000000ULL);
+    nanosleep (&ts, NULL);
+  }
+  AppUpdate ();
+}
+
+#if !SCREENSAVER
+
 /*-----------------------------------------------------------------------------
 
   Window, delegate and the 7 ms tick.
@@ -578,32 +647,7 @@ HWND WinHwnd (void)
     [timer invalidate];
     return;
   }
-  if (g_gl)
-    [g_gl makeCurrentContext];
-  // Pacing, added 2026-12-14: the panel is 60 Hz and the engine's work
-  // fits the budget with room (probe measured avg 3.7 ms, p95 7.5 ms per
-  // frame), but neither NSOpenGLCPSwapInterval (measured: no effect on
-  // this stack) nor the unlocked flushBuffer paces the loop — the raw
-  // loop ran ~99 fps of ragged frames, which presents as judder and
-  // dropped frames on a 60 Hz display. Sleep to an absolute 60 Hz
-  // deadline instead. Measured after: 300 frames per 5.000 s, even
-  // cadence. A frame that overruns its beat skips the missed beats
-  // rather than bursting, so a hiccup reads as one slow frame, never
-  // as a clump.
-  static uint64_t next_deadline = 0;
-  const uint64_t beat = 1000000000ULL / 60;   // 16.67 ms, 60 Hz grid
-  uint64_t now = clock_gettime_nsec_np (CLOCK_UPTIME_RAW);
-  if (next_deadline == 0 || now >= next_deadline + beat)
-    next_deadline = now + beat;               // (re)start; no catch-up burst
-  uint64_t wait = (next_deadline > now) ? next_deadline - now : 0;
-  next_deadline += beat;
-  if (wait > 1000000ULL) {                    // under 1 ms, do not bother
-    struct timespec ts;
-    ts.tv_sec = (time_t)(wait / 1000000000ULL);
-    ts.tv_nsec = (long)(wait % 1000000000ULL);
-    nanosleep (&ts, NULL);
-  }
-  AppUpdate ();
+  WinFrame ();
 }
 
 @end
@@ -711,3 +755,5 @@ int main (int argc, const char* argv[])
   }
   return 0;
 }
+
+#endif  // !SCREENSAVER

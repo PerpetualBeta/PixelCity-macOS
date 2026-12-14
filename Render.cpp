@@ -565,6 +565,19 @@ void RenderInit (void)
   show_fps = IniInt ("ShowFPS") != 0;
   show_fog = IniInt ("ShowFog") != 0;
   effect = IniInt ("Effect");
+#if SCREENSAVER
+  // Port decision, 2026-12-14: ScreenSaverEngine is sandboxed
+  // (com.apple.security.app-sandbox = true, measured), so the saver
+  // process cannot read the app's pixelcity.ini - every IniInt reads
+  // 0 inside it (its NSHomeDirectory is the engine's container, and
+  // the write-through fails the same way). The Windows original
+  // honoured the INI because Windows savers ran unsandboxed; the
+  // faithful macOS equivalent is for the saver build to define its
+  // own look. Jonathan's spec: effects on (bloom), fog off. The app
+  // build keeps reading the INI as upstream does.
+  effect = EFFECT_BLOOM;
+  show_fog = false;
+#endif
   flat = IniInt ("Flat") != 0;
   fog_distance = WORLD_HALF;
   //clear the viewport so the user isn't looking at trash while the program starts
