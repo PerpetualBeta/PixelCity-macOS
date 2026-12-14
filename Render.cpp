@@ -28,22 +28,22 @@
 #include <stdarg.h>
 #include <math.h>
 
-#include <gl\gl.h>
-#include <gl\glu.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glu.h>
 
-#include "gltypes.h"
-#include "entity.h"
-#include "car.h"
-#include "camera.h"
-#include "ini.h"
-#include "light.h"
-#include "macro.h"
-#include "math.h"
-#include "render.h"
-#include "sky.h"
-#include "texture.h"
-#include "world.h"
-#include "win.h"
+#include "glTypes.h"
+#include "Entity.h"
+#include "Car.h"
+#include "Camera.h"
+#include "Ini.h"
+#include "Light.h"
+#include "Macro.h"
+#include "PixMath.h"
+#include "Render.h"
+#include "Sky.h"
+#include "Texture.h"
+#include "World.h"
+#include "Win.h"
 
 static	PIXELFORMATDESCRIPTOR pfd =			
 {
@@ -81,7 +81,7 @@ static char             help[] =
 
 struct glFont
 {
-  char*         name;
+  const char*         name;
   unsigned		  base_char;
 } fonts[] = 
 {

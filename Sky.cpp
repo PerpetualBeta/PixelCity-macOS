@@ -16,17 +16,17 @@
 
 #include <windows.h>
 #include <math.h>
-#include <gl\gl.h>
+#include <OpenGL/gl.h>
 
-#include "camera.h"
-#include "macro.h"
-#include "math.h"
-#include "random.h"
-#include "render.h"
-#include "sky.h"
-#include "texture.h"
+#include "Camera.h"
+#include "Macro.h"
+#include "PixMath.h"
+#include "Random.h"
+#include "Render.h"
+#include "Sky.h"
+#include "Texture.h"
 #include "glTypes.h"
-#include "world.h"
+#include "World.h"
 
 static CSky*          sky;
 

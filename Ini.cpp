@@ -21,8 +21,8 @@
 #include <stdio.h>
 #include "glTypes.h"
 
-#include "ini.h"
-#include "win.h"
+#include "Ini.h"
+#include "Win.h"
 
 static char                 result[MAX_RESULT];
 
@@ -30,7 +30,7 @@ static char                 result[MAX_RESULT];
 
 -----------------------------------------------------------------------------*/
 
-int IniInt (char* entry)
+int IniInt (const char* entry)
 {
 
   int         result;
@@ -44,7 +44,7 @@ int IniInt (char* entry)
 
 -----------------------------------------------------------------------------*/
 
-void IniIntSet (char* entry, int val)
+void IniIntSet (const char* entry, int val)
 {
 
   char        buf[20];
@@ -58,7 +58,7 @@ void IniIntSet (char* entry, int val)
 
 -----------------------------------------------------------------------------*/
 
-float IniFloat (char* entry)
+float IniFloat (const char* entry)
 {
 
   float     f;
@@ -73,7 +73,7 @@ float IniFloat (char* entry)
 
 -----------------------------------------------------------------------------*/
 
-void IniFloatSet (char* entry, float val)
+void IniFloatSet (const char* entry, float val)
 {
 
   char        buf[20];
@@ -88,7 +88,7 @@ void IniFloatSet (char* entry, float val)
 
 -----------------------------------------------------------------------------*/
 
-char* IniString (char* entry)
+char* IniString (const char* entry)
 {
 
   GetPrivateProfileString (SECTION, entry, "", result, MAX_RESULT, INI_FILE);
@@ -100,7 +100,7 @@ char* IniString (char* entry)
 
 -----------------------------------------------------------------------------*/
 
-void IniStringSet (char* entry, char* val)
+void IniStringSet (const char* entry, const char* val)
 {
 
   WritePrivateProfileString (SECTION, entry, val, INI_FILE);
@@ -112,7 +112,7 @@ void IniStringSet (char* entry, char* val)
 
 -----------------------------------------------------------------------------*/
 
-void IniVectorSet (char* entry, GLvector v)
+void IniVectorSet (const char* entry, GLvector v)
 {
   
   sprintf (result, FORMAT_VECTOR, v.x, v.y, v.z);
@@ -124,7 +124,7 @@ void IniVectorSet (char* entry, GLvector v)
 
 -----------------------------------------------------------------------------*/
 
-GLvector IniVector (char* entry)
+GLvector IniVector (const char* entry)
 {
 
   GLvector  v;

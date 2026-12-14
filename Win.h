@@ -1,3 +1,5 @@
+#include <windows.h>
+
 //Versioning info
 #define APP_TITLE           "PixelCity"
 #define APP                 "pixelcity"
@@ -42,7 +44,7 @@ enum
 };
 
 HWND  WinHwnd (void);
-void  WinPopup (char* message, ...);
+void  WinPopup (const char* message, ...);
 void  WinTerm (void);
 bool  WinInit (void);
 int   WinWidth (void);

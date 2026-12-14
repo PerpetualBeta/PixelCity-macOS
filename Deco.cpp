@@ -15,21 +15,20 @@
 
 #include <windows.h>
 #include <math.h>
-#include <gl\gl.h>
-#include <gl\glu.h>
-#include <gl\glaux.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glu.h>
 #include "glTypes.h"
 
-#include "deco.h"
-#include "light.h"
-#include "mesh.h"
-#include "macro.h"
-#include "math.h"
-#include "random.h"
-#include "render.h"
-#include "texture.h"
-#include "world.h"
-#include "visible.h"
+#include "Deco.h"
+#include "Light.h"
+#include "Mesh.h"
+#include "Macro.h"
+#include "PixMath.h"
+#include "Random.h"
+#include "Render.h"
+#include "Texture.h"
+#include "World.h"
+#include "Visible.h"
 
 
 /*-----------------------------------------------------------------------------

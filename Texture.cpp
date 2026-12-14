@@ -26,24 +26,23 @@
 #include <windows.h>
 #include <stdio.h>
 #include <math.h>
-#include <gl\gl.h>
-#include <gl\glu.h>
-#include <gl\glaux.h>
+#include <OpenGL/gl.h>
+#include <OpenGL/glu.h>
 
-#include "gltypes.h"
-#include "building.h"
-#include "camera.h"
-#include "car.h"
-#include "light.h"
-#include "macro.h"
-#include "random.h"
-#include "render.h"
-#include "sky.h"
-#include "texture.h"
-#include "world.h"
-#include "win.h"
+#include "glTypes.h"
+#include "Building.h"
+#include "Camera.h"
+#include "Car.h"
+#include "Light.h"
+#include "Macro.h"
+#include "Random.h"
+#include "Render.h"
+#include "Sky.h"
+#include "Texture.h"
+#include "World.h"
+#include "Win.h"
 
-static char*        prefix[] = 
+static const char*        prefix[] = 
 {
   "i", 
   "Green ",
@@ -70,7 +69,7 @@ static char*        prefix[] =
   "National ",
 };
 
-static char*        name[] = 
+static const char*        name[] = 
 {
   "Biotic",
   "Info",
@@ -107,7 +106,7 @@ static char*        name[] =
   "Studios",
 };
 
-static char*        suffix[] = 
+static const char*        suffix[] = 
 {
   "Corp",
   " Inc.",

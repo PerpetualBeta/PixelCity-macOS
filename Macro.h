@@ -7,6 +7,12 @@
 #define CLAMP(a,b,c)              (a < b ? b : (a > c ? c : a))
 #define WRAP(x,y)                 ((unsigned)x % y)
 #define SIGN(x)                   (((x) > 0) ? 1 : ((x) < 0) ? -1 : 0)
+/* Foundation predefines ABS/MIN/MAX in Objective-C translation units;
+   undefine them so Macro.h's versions apply everywhere. */
+#undef ABS
+#undef MIN
+#undef MAX
+
 #define ABS(x)                    (((x) < 0 ? (-x) : (x)))
 #define SMALLEST(x,y)             (ABS(x) < ABS(y) ? 0 : x)                
 #define MIN(x,y)                  ((x) < (y) ? x : y)                

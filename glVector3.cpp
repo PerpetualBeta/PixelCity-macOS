@@ -13,10 +13,10 @@
 #include <windows.h>
 #include <float.h>
 #include <math.h>
-#include <gl\gl.h>
+#include <OpenGL/gl.h>
 
-#include "macro.h"
-#include "math.h"
+#include "Macro.h"
+#include "PixMath.h"
 #include "glTypes.h"
 
 /*-----------------------------------------------------------------------------

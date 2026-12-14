@@ -12,12 +12,12 @@
 
 #include <windows.h>
 #include <stdio.h>
-#include <gl\gl.h>
+#include <OpenGL/gl.h>
 #include <math.h>
 
-#include "math.h"
+#include "PixMath.h"
 #include "glTypes.h"
-#include "macro.h"
+#include "Macro.h"
 
 /*-----------------------------------------------------------------------------
 
@@ -160,13 +160,13 @@ GLrgba glRgbaScale (GLrgba c, float scale)
 GLrgba glRgba (char* string)
 {
 
-  long    color;
+  DWORD   color;
   char    buffer[10];
   char*   pound;
   GLrgba  result;
 
   strncmp (buffer, string, 10);
-  if (pound = strchr (buffer, '#'))
+  if ((pound = strchr (buffer, '#')))
     pound[0] = ' ';
   if (sscanf (string, "%x", &color) != 1)
 	  return glRgba (0.0f);

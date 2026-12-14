@@ -13,9 +13,9 @@
 #include <windows.h>
 #include <float.h>
 #include <math.h>
-#include <gl\gl.h>
+#include <OpenGL/gl.h>
 
-#include "math.h"
+#include "PixMath.h"
 #include "glTypes.h"
 
 enum QuatPart {X, Y, Z, W};
