@@ -11,6 +11,10 @@
   engine's SCREENSAVER paths (time-driven camera behaviors, forced auto
   camera, RESET_INTERVAL rebuilds, fade transitions) do the rest.
 
+  The options sheet lives in ConfigureSheet.mm; ScreenSaverView presents
+  it through hasConfigureSheet/configureSheet. The engine reads the same
+  INI the sheet writes, from the container's own home.
+
   The app build compiles this file to nothing; see Win.h's SCREENSAVER
   define and the Makefile's saver target (-DSCREENSAVER=1).
 
@@ -23,12 +27,16 @@
 #include <pthread/qos.h>
 
 #include "Win.h"
+#include "ConfigureSheet.h"
 
 void AppInit (void);
 void WinFrame (void);
 void WinAttachView (void* view);
 
 @interface PixelCitySaverView : ScreenSaverView
+{
+  PixelCityConfigureController* _configure;
+}
 @end
 
 @implementation PixelCitySaverView
@@ -74,17 +82,20 @@ void WinAttachView (void* view);
   [super stopAnimation];
 }
 
-// The Windows original carried its settings in a control-panel page;
-// the engine reads the same pixelcity.ini here. A configure sheet is a
-// later pass, not part of the faithful first wrapper.
+// Extension, not faithfulness: the Windows original had no settings UI
+// at all (its release post says the settings button "will do nothing").
+// Jonathan asked for a sheet on 2026-12-14; it writes the container's
+// INI through the same paths the engine reads.
 - (BOOL)hasConfigureSheet
 {
-  return NO;
+  return YES;
 }
 
 - (NSWindow*)configureSheet
 {
-  return nil;
+  if (!_configure)
+    _configure = [[PixelCityConfigureController alloc] init];
+  return [_configure sheet];
 }
 
 @end

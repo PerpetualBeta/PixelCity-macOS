@@ -553,6 +553,22 @@ void RenderInit (void)
 	  SelectObject(hDC, oldfont);
 	  DeleteObject(font);		
   }
+#if SCREENSAVER
+  // Port decision, 2026-12-14 (revised with the configure sheet): the
+  // engine is sandboxed, so the saver's NSHomeDirectory is the engine's
+  // container and its INI starts out empty. Seed Jonathan's spec once,
+  // on the first run - bloom on, fog off, the look the Windows original
+  // actually shipped with (the oracle audit: Shamus wrote that fog
+  // "should be on by default. It apparently isn't. Bug") - then let the
+  // INI and the configure sheet drive the look exactly as upstream
+  // does. Setting SetDefaults here makes the upstream block below
+  // skip, so the app's fog-on default never leaks into a saver.
+  if (!IniInt ("SetDefaults")) {
+    IniIntSet ("SetDefaults", 1);
+    IniIntSet ("Effect", EFFECT_BLOOM);
+    IniIntSet ("ShowFog", 0);
+  }
+#endif
   //If the program is running for the first time, set the defaults.
   if (!IniInt ("SetDefaults")) {
     IniIntSet ("SetDefaults", 1);
@@ -565,19 +581,6 @@ void RenderInit (void)
   show_fps = IniInt ("ShowFPS") != 0;
   show_fog = IniInt ("ShowFog") != 0;
   effect = IniInt ("Effect");
-#if SCREENSAVER
-  // Port decision, 2026-12-14: ScreenSaverEngine is sandboxed
-  // (com.apple.security.app-sandbox = true, measured), so the saver
-  // process cannot read the app's pixelcity.ini - every IniInt reads
-  // 0 inside it (its NSHomeDirectory is the engine's container, and
-  // the write-through fails the same way). The Windows original
-  // honoured the INI because Windows savers ran unsandboxed; the
-  // faithful macOS equivalent is for the saver build to define its
-  // own look. Jonathan's spec: effects on (bloom), fog off. The app
-  // build keeps reading the INI as upstream does.
-  effect = EFFECT_BLOOM;
-  show_fog = false;
-#endif
   flat = IniInt ("Flat") != 0;
   fog_distance = WORLD_HALF;
   //clear the viewport so the user isn't looking at trash while the program starts
@@ -588,6 +591,26 @@ void RenderInit (void)
   RenderResize ();
 
 }
+
+#if SCREENSAVER
+/*-----------------------------------------------------------------------------
+
+  The configure sheet (SaverView.mm) writes the INI, then calls this so
+  a change made while the saver is idle shows on the next frame without
+  waiting for a RenderInit. effect, show_fog and show_fps are read per
+  frame (do_effects, the fog branch and the FPS line), so assigning here
+  is safe mid-animation; letterbox, flat and wireframe shape the built
+  world or the projection and are deliberately not offered in the sheet.
+
+ -----------------------------------------------------------------------------*/
+
+void RenderApplySettings (void)
+{
+  effect = IniInt ("Effect");
+  show_fog = IniInt ("ShowFog") != 0;
+  show_fps = IniInt ("ShowFPS") != 0;
+}
+#endif
 
 /*-----------------------------------------------------------------------------
 
