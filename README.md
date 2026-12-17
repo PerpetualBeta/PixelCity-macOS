@@ -1,6 +1,6 @@
 # Pixel City
 
-A faithful macOS port of **PixelCity**, the procedural night-city screensaver Shamus Young wrote for Windows in 2009. A city builds itself tower by tower, with lit windows, rooftop company signs, searchlights and traffic, and a camera flies it through one of eight behaviours, from a slow drift over the skyline to a glide down the streets. Every two minutes the city fades out and a new one builds itself. There are no asset files anywhere: the textures are generated at runtime, exactly as in the original.
+A faithful macOS port of **PixelCity**, the procedural night-city screensaver the late Shamus Young wrote for Windows in 2009. A city builds itself tower by tower, with lit windows, rooftop company signs, searchlights and traffic, and a camera flies it through one of eight behaviours, from a slow drift over the skyline to a glide down the streets. Every two minutes the city fades out and a new one builds itself. There are no asset files anywhere: the textures are generated at runtime, exactly as in the original.
 
 <img src="assets/screenshot.png" width="2584" alt="A street canyon in the ported city: rows of traffic lights run between towers of lit windows, company signs on the rooftops, the distant skyline beyond." />
 
