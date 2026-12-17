@@ -88,7 +88,7 @@ The icon is generated, not drawn by hand: `uv run --with pillow --with numpy pyt
 
 ## Known gaps
 
-- Multi-display: the port inherits the original's single-renderer limitation, one GL context bound to the last view. Deferred until a multi-display desk again (January 2027).
+- Multi-display: the port inherits the original's single-renderer limitation, one GL context bound to the last view. Untested on multi-display at this time.
 
 ---
 
