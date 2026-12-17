@@ -29,7 +29,9 @@ To uninstall: System Settings → Screen Saver → pick anything else, then `sud
 
 Each run begins with the city building: a progress ring over the dark, the engine's version line in the corner, then the fade-in over a finished skyline. The camera then flies. Eight behaviours cycle through the run, from the wide skyline drift to street level; `B` steps them in the app build. The streets carry rows of traffic lights, the rooftops carry company names in the original's seven font families, and the bloom effect halos every light the way the 2009 original did.
 
-Keys, while the saver runs:
+Keys, in the dev harness:
+
+In the engine host, a keypress ends the saver as usual and the module never sees it. The legacy host implements no event delivery, and the ScreenSaverView header documents no event methods, so the map runs only where the app's own window is key: the dev harness and the app build.
 
 | Key | Does |
 |---|---|
