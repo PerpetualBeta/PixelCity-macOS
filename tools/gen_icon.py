@@ -1,7 +1,7 @@
 """Generates the Pixel City product icon: the iconset PNGs for AppIcon.icns (the
 bundle's), assets/icon.png (the 1024 px master) and preview renders in .build/preview.
 
-Original artwork: a night skyline on the Jorvik brand plate — vertical gradient
+Original artwork: a night skyline on the Jorvik brand plate, vertical gradient
 #0D5294 -> #00356B, corner radius 0.22, full bleed, the same plate every Jorvik app
 icon sits on. The city is a deep-navy silhouette with cool-white windows, because the
 siblings' glyphs are cool white and a warm accent over the blue turns to mud. The

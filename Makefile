@@ -58,7 +58,7 @@ PACKAGE_TYPE     := pkg
 # release.mk lives in a sibling repo (PerpetualBeta/jorvik-release). The
 # relative path resolves correctly from any project directory under it;
 # an env-var override would not work because the absolute path contains a
-# space — and Make's `include` treats whitespace as a path-list separator.
+# space, and Make's `include` treats whitespace as a path-list separator.
 include ../jorvik-release/release.mk
 
 # Override release.mk's default goal: a bare `make` should build the fast

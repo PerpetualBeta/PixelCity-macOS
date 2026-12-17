@@ -1,6 +1,6 @@
 # Pixel City
 
-A faithful macOS port of **PixelCity**, the procedural night-city screensaver Shamus Young wrote for Windows in 2009. A city builds itself tower by tower — lit windows, rooftop company signs, searchlights, traffic — and a camera flies it through one of eight behaviours, from a slow drift over the skyline to a glide down the streets. Every two minutes the city fades out and a new one builds itself. There are no asset files anywhere: the textures are generated at runtime, exactly as in the original.
+A faithful macOS port of **PixelCity**, the procedural night-city screensaver Shamus Young wrote for Windows in 2009. A city builds itself tower by tower, with lit windows, rooftop company signs, searchlights and traffic, and a camera flies it through one of eight behaviours, from a slow drift over the skyline to a glide down the streets. Every two minutes the city fades out and a new one builds itself. There are no asset files anywhere: the textures are generated at runtime, exactly as in the original.
 
 <img src="assets/screenshot.png" width="2584" alt="A street canyon in the ported city: rows of traffic lights run between towers of lit windows, company signs on the rooftops, the distant skyline beyond." />
 
@@ -45,9 +45,9 @@ Keys, while the saver runs:
 
 ## The options sheet
 
-The Windows original never had a settings UI — its Options button did nothing, and `F1` was the whole interface — so the options sheet is an extension, not a port of one. Reach it from the saver's preview: an Effect popup over the five named effects (None, Bloom, Bloom radial, Color cycle, Glass city), a Fog checkbox and a Show frame rate checkbox.
+The Windows original never had a settings UI (its Options button did nothing, and `F1` was the whole interface), so the options sheet is an extension, not a port of one. Reach it from the saver's preview: an Effect popup over the five named effects (None, Bloom, Bloom radial, Color cycle, Glass city), a Fog checkbox and a Show frame rate checkbox.
 
-The engine host is sandboxed, so the saver's own store is seeded once on first run with the shipped look — bloom on, fog off, as Shamus shipped it — and after that your choices drive the render verbatim.
+The engine host is sandboxed, so the saver's own store is seeded once on first run with the shipped look (bloom on, fog off, as Shamus shipped it), and after that your choices drive the render verbatim.
 
 ## Provenance
 
